@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Brewed & Compiled — A Tech Blog by Mara Linden</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --espresso:   #2C1A0E;
+    --parchment:  #F5EDD8;
+    --amber:      #D4831A;
+    --amber-soft: #E8A84A;
+    --rust:       #C45E2A;
+    --sage:       #8A9E82;
+    --cream:      #FBF6EC;
+    --ink:        #3A2312;
+    --muted:      #7A6552;
+    --card-bg:    #FFFAF2;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(251, 246, 236, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(212,131,26,0.2);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Lora', serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--espresso);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .nav-logo span { color: var(--amber); }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-size: 0.88rem; font-weight: 500; letter-spacing: 0.03em;
+    color: var(--muted); text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative; padding-bottom: 2px;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -2px; left: 0;
+    width: 0; height: 2px; background: var(--amber);
+    transition: width 0.25s;
+  }
+  .nav-links a:hover { color: var(--espresso); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; overflow: hidden;
+    background: var(--espresso);
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+  }
+  .hero-glow {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 80%,
+      rgba(212,131,26,0.45) 0%,
+      rgba(196,94,42,0.2) 40%,
+      transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; font-weight: 500;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--amber-soft);
+    margin-bottom: 1.2rem;
+    display: inline-block;
+  }
+  .hero h1 {
+    font-family: 'Lora', serif;
+    font-size: clamp(2.6rem, 7vw, 5rem);
+    font-weight: 700; line-height: 1.1;
+    color: var(--parchment);
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--amber-soft);
+  }
+  .hero-sub {
+    font-size: 1.05rem; color: rgba(245,237,216,0.65);
+    max-width: 480px; margin: 0 auto 2rem;
+    font-weight: 300;
+  }
+  .hero-author {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    background: rgba(212,131,26,0.15);
+    border: 1px solid rgba(212,131,26,0.3);
+    border-radius: 100px;
+    padding: 0.4rem 1rem;
+    color: var(--amber-soft);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+  }
+  .hero-author::before { content: '~/'; opacity: 0.6; }
+
+  /* ── SECTION WRAPPER ── */
+  .section { max-width: 1100px; margin: 0 auto; padding: 4rem 2rem; }
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'Lora', serif;
+    font-size: 1.7rem; font-weight: 700;
+    color: var(--espresso);
+    margin-bottom: 2rem;
+  }
+
+  /* ── FEATURED POST ── */
+  .featured {
+    background: var(--espresso);
+    border-radius: 16px; overflow: hidden;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; margin-bottom: 4rem;
+    box-shadow: 0 8px 40px rgba(44,26,14,0.15);
+  }
+  .featured-visual {
+    background: linear-gradient(135deg, #3D2414 0%, #5C3420 50%, #7A4A28 100%);
+    min-height: 320px; display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem; line-height: 1.9;
+    color: rgba(232,168,74,0.75);
+    padding: 2.5rem;
+    position: relative; overflow: hidden;
+  }
+  .featured-visual::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 70%, rgba(212,131,26,0.2), transparent 60%);
+  }
+  .code-snippet { position: relative; z-index: 1; }
+  .code-comment { color: rgba(138,158,130,0.8); }
+  .code-keyword { color: var(--amber-soft); }
+  .code-string { color: #B5D4A0; }
+  .code-fn { color: #8BBDDB; }
+
+  .featured-content {
+    padding: 2.5rem;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .featured-tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--amber); background: rgba(212,131,26,0.12);
+    border-radius: 4px; padding: 0.2rem 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .featured-content h2 {
+    font-family: 'Lora', serif;
+    font-size: 1.75rem; font-weight: 700; line-height: 1.25;
+    color: var(--parchment); margin-bottom: 0.8rem;
+  }
+  .featured-content p {
+    color: rgba(245,237,216,0.65); font-size: 0.95rem;
+    margin-bottom: 1.5rem; font-weight: 300; line-height: 1.7;
+  }
+  .post-meta {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.8rem; color: rgba(245,237,216,0.45);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-bottom: 1.2rem;
+  }
+  .post-meta span { display: flex; align-items: center; gap: 0.3rem; }
+  .read-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--amber);
+    color: var(--espresso); font-weight: 600; font-size: 0.88rem;
+    padding: 0.65rem 1.4rem; border-radius: 8px;
+    text-decoration: none; width: fit-content;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .read-btn:hover { background: var(--amber-soft); transform: translateY(-1px); }
+  .read-btn::after { content: '→'; }
+
+  /* ── POST GRID ── */
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.75rem;
+  }
+  .post-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(212,131,26,0.12);
+    border-radius: 12px; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .post-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 36px rgba(44,26,14,0.12);
+  }
+  .card-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--amber), var(--rust));
+  }
+  .card-stripe.sage { background: linear-gradient(90deg, var(--sage), #5C7A6A); }
+  .card-stripe.rust { background: linear-gradient(90deg, var(--rust), #9E3A1A); }
+
+  .card-body { padding: 1.5rem; }
+  .card-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem; font-weight: 500;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 0.75rem;
+    display: block;
+  }
+  .card-tag.sage { color: var(--sage); }
+  .card-tag.rust { color: var(--rust); }
+  .card-body h3 {
+    font-family: 'Lora', serif;
+    font-size: 1.15rem; font-weight: 700; line-height: 1.3;
+    color: var(--espresso); margin-bottom: 0.6rem;
+  }
+  .card-body p {
+    font-size: 0.88rem; color: var(--muted); line-height: 1.65;
+    margin-bottom: 1.2rem;
+  }
+  .card-footer {
+    padding: 0 1.5rem 1.2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem; color: rgba(122,101,82,0.7);
+  }
+  .card-footer .read-time { display: flex; align-items: center; gap: 0.3rem; }
+
+  /* ── DIVIDER ── */
+  .warm-divider {
+    border: none;
+    border-top: 1px solid rgba(212,131,26,0.18);
+    margin: 0;
+  }
+
+  /* ── ABOUT STRIP ── */
+  .about-strip {
+    background: var(--espresso);
+    padding: 3.5rem 2rem;
+  }
+  .about-inner {
+    max-width: 1100px; margin: 0 auto;
+    display: flex; align-items: center; gap: 3rem;
+  }
+  .about-avatar {
+    width: 90px; height: 90px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--amber), var(--rust));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Lora', serif; font-size: 2rem; font-weight: 700;
+    color: var(--parchment); border: 3px solid rgba(212,131,26,0.4);
+  }
+  .about-text h3 {
+    font-family: 'Lora', serif; font-size: 1.3rem; font-weight: 700;
+    color: var(--parchment); margin-bottom: 0.4rem;
+  }
+  .about-text p { color: rgba(245,237,216,0.6); font-size: 0.92rem; font-weight: 300; line-height: 1.65; max-width: 560px; }
+
+  /* ── NEWSLETTER ── */
+  .newsletter {
+    background: linear-gradient(135deg, #FDF3E0, #F5E8CC);
+    border-top: 1px solid rgba(212,131,26,0.18);
+    border-bottom: 1px solid rgba(212,131,26,0.18);
+    padding: 3.5rem 2rem; text-align: center;
+  }
+  .newsletter h3 {
+    font-family: 'Lora', serif; font-size: 1.7rem; font-weight: 700;
+    color: var(--espresso); margin-bottom: 0.5rem;
+  }
+  .newsletter p { color: var(--muted); font-size: 0.93rem; margin-bottom: 1.8rem; }
+  .nl-form {
+    display: flex; gap: 0.75rem; justify-content: center;
+    max-width: 420px; margin: 0 auto;
+  }
+  .nl-form input {
+    flex: 1; padding: 0.7rem 1rem;
+    border: 1.5px solid rgba(212,131,26,0.3); border-radius: 8px;
+    background: var(--card-bg); font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.9rem; color: var(--ink); outline: none;
+    transition: border-color 0.2s;
+  }
+  .nl-form input:focus { border-color: var(--amber); }
+  .nl-form input::placeholder { color: var(--muted); }
+  .nl-form button {
+    padding: 0.7rem 1.4rem; border: none; border-radius: 8px;
+    background: var(--amber); color: var(--espresso);
+    font-weight: 600; font-size: 0.9rem; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .nl-form button:hover { background: var(--amber-soft); }
+  .nl-success {
+    display: none; color: var(--sage); font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.9rem; margin-top: 0.8rem;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--espresso); padding: 2rem;
+    text-align: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem;
+    color: rgba(245,237,216,0.3);
+  }
+  footer a { color: var(--amber); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 700px) {
+    .featured { grid-template-columns: 1fr; }
+    .featured-visual { min-height: 200px; font-size: 0.68rem; }
+    .nav-links { display: none; }
+    .about-inner { flex-direction: column; text-align: center; }
+    .nl-form { flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">☕ Brewed &amp; <span>Compiled</span></a>
+  <ul class="nav-links">
+    <li><a href="#posts">Posts</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#newsletter">Newsletter</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-eyebrow">// a personal tech blog</div>
+  <h1>Brewed &amp; <em>Compiled</em></h1>
+  <p class="hero-sub">Thoughts on code, craft, and the quiet joy of building things that actually work.</p>
+  <div class="hero-author">mara-linden</div>
+</header>
+
+<!-- FEATURED -->
+<div class="section">
+  <div class="section-label">// pinned</div>
+  <div class="section-title">Featured Post</div>
+
+  <article class="featured">
+    <div class="featured-visual">
+      <pre class="code-snippet"><code><span class="code-comment">// why I stopped chasing</span>
+<span class="code-comment">// the "perfect" stack</span>
+
+<span class="code-keyword">function</span> <span class="code-fn">buildSomething</span>() {
+  <span class="code-keyword">const</span> joy = <span class="code-fn">iterate</span>(
+    <span class="code-string">"good enough"</span>
+  );
+  <span class="code-keyword">return</span> joy.shipped;
+}
+
+<span class="code-comment">// Output: ✓ something real</span></code></pre>
+    </div>
+    <div class="featured-content">
+      <span class="featured-tag">essay</span>
+      <h2>The Comfort of Imperfect Code</h2>
+      <div class="post-meta">
+        <span>📅 June 4, 2026</span>
+        <span>☕ 8 min read</span>
+      </div>
+      <p>We obsess over clean architecture, the right abstractions, the greenfield rewrite. But the most valuable software I've ever shipped was messy, patched, and deeply imperfect — and that was completely okay.</p>
+      <a href="#" class="read-btn">Read post&nbsp;</a>
+    </div>
+  </article>
+</div>
+
+<hr class="warm-divider"/>
+
+<!-- POSTS GRID -->
+<div class="section" id="posts">
+  <div class="section-label">// latest</div>
+  <div class="section-title">Recent Posts</div>
+
+  <div class="posts-grid">
+
+    <article class="post-card">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <span class="card-tag">deep dive</span>
+        <h3>You Don't Need Typescript (But You Might Want It)</h3>
+        <p>A balanced look at when strong typing earns its complexity cost — and when it's just bureaucracy for your brain.</p>
+      </div>
+      <div class="card-footer">
+        <span>May 28, 2026</span>
+        <span class="read-time">☕ 6 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="card-stripe sage"></div>
+      <div class="card-body">
+        <span class="card-tag sage">tools</span>
+        <h3>My Terminal Setup After Five Years of Tweaking</h3>
+        <p>From iTerm2 to Ghostty, from Oh My Zsh to Starship — here's what I've actually kept, and what I quietly removed.</p>
+      </div>
+      <div class="card-footer">
+        <span>May 19, 2026</span>
+        <span class="read-time">☕ 5 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="card-stripe rust"></div>
+      <div class="card-body">
+        <span class="card-tag rust">reflections</span>
+        <h3>On Debugging at 11pm With a Warm Cup of Tea</h3>
+        <p>There's something oddly meditative about chasing a strange bug when the house is quiet and the screen is the only light.</p>
+      </div>
+      <div class="card-footer">
+        <span>May 10, 2026</span>
+        <span class="read-time">☕ 4 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="card-stripe"></div>
+      <div class="card-body">
+        <span class="card-tag">tutorial</span>
+        <h3>Async/Await Without the Anxiety</h3>
+        <p>Promises made sense eventually. Here's the mental model I wish I'd had from day one — no jargon, just clarity.</p>
+      </div>
+      <div class="card-footer">
+        <span>Apr 30, 2026</span>
+        <span class="read-time">☕ 7 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="card-stripe sage"></div>
+      <div class="card-body">
+        <span class="card-tag sage">career</span>
+        <h3>What Nobody Tells You About Going Senior</h3>
+        <p>It's less about writing better code and more about knowing when not to write code at all.</p>
+      </div>
+      <div class="card-footer">
+        <span>Apr 21, 2026</span>
+        <span class="read-time">☕ 9 min</span>
+      </div>
+    </article>
+
+    <article class="post-card">
+      <div class="card-stripe rust"></div>
+      <div class="card-body">
+        <span class="card-tag rust">craft</span>
+        <h3>The Small Joys of Writing Good Commit Messages</h3>
+        <p>Future you is reading your git log at 2am. Be kind. A few seconds of intention is a gift across time.</p>
+      </div>
+      <div class="card-footer">
+        <span>Apr 12, 2026</span>
+        <span class="read-time">☕ 3 min</span>
+      </div>
+    </article>
+
+  </div>
+</div>
+
+<hr class="warm-divider"/>
+
+<!-- ABOUT -->
+<div class="about-strip" id="about">
+  <div class="about-inner">
+    <div class="about-avatar">ML</div>
+    <div class="about-text">
+      <h3>Mara Linden</h3>
+      <p>Software engineer, occasional tea enthusiast, and firm believer that readable code is an act of empathy. I write about the craft of building software — the technical bits, the human bits, and the fuzzy overlap between them. Based somewhere rainy, probably with a warm drink nearby.</p>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="newsletter">
+  <h3>New post in your inbox?</h3>
+  <p>No noise. Just a note when something new is brewing.</p>
+  <div class="nl-form">
+    <input type="email" id="nl-email" placeholder="your@email.com" autocomplete="email"/>
+    <button onclick="submitNewsletter()">Subscribe</button>
+  </div>
+  <div class="nl-success" id="nl-success">✓ You're in. See you in the next post.</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2026 Mara Linden · <a href="#">Brewed & Compiled</a> · Built with curiosity & caffeine</p>
+</footer>
+
+<script>
+  function submitNewsletter() {
+    const email = document.getElementById('nl-email').value.trim();
+    if (!email || !email.includes('@')) {
+      document.getElementById('nl-email').focus();
+      return;
+    }
+    document.querySelector('.nl-form').style.display = 'none';
+    document.getElementById('nl-success').style.display = 'block';
+  }
+
+  // Subtle card click ripple
+  document.querySelectorAll('.post-card').forEach(card => {
+    card.addEventListener('click', () => {
+      card.style.opacity = '0.85';
+      setTimeout(() => card.style.opacity = '1', 150);
+    });
+  });
+</script>
+
+</body>
+</html>
